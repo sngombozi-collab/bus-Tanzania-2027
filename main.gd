@@ -104,7 +104,7 @@ func _build_bus() -> void:
 func _build_camera() -> void:
     camera = Camera3D.new()
     camera.position = Vector3(0,7,13)
-    camera.rotation_degrees = Vector3(-17,180,0)
+    camera.rotation_degrees = Vector3(-17,0,0)
     bus.add_child(camera)
     camera.current = true
 
@@ -162,7 +162,7 @@ func _action(action: String) -> void:
             gear = gear % 6 + 1
         "camera":
             camera.position = Vector3(0,3,-1) if camera.position.z > 0 else Vector3(0,7,13)
-            camera.rotation_degrees = Vector3(-8,180,0) if camera.position.z < 0 else Vector3(-17,180,0)
+            camera.rotation_degrees = Vector3(-8,0,0) if camera.position.z < 0 else Vector3(-17,0,0)
         "route":
             route_index = (route_index+1)%ROUTES.size()
             bus.position = Vector3.ZERO
