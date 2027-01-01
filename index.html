@@ -8,9 +8,10 @@
 <div class="toolbar"><button id="bus">BUS ▾</button><button id="routeBtn">ROUTE ▾</button><button id="cam">CAMERA</button><button id="mode">AUTO</button><button id="gear">GEAR +</button></div>
 <div id="hint">ACCEL kuongeza mwendo • BRAKE kupunguza • A/D kugeuza</div>
 <div class="controls"><div class="cluster"><button data-hold="left">◀</button><button data-hold="right">▶</button></div><div class="cluster"><button data-hold="brake">BRAKE</button><button class="big" data-hold="accel">ACCEL</button></div></div><div id="err">WebGL 3D haijapatikana kwenye browser hii. Jaribu Chrome iliyosasishwa.</div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'three';
+const errorBox=document.querySelector('#err');
+try {
+const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
 const canvas=document.querySelector('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x8db9cf);scene.fog=new THREE.Fog(0x9ab8b8,100,430);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const camera=new THREE.PerspectiveCamera(62,1,.1,700);const hemi=new THREE.HemisphereLight(0xd8edff,0x5a6841,2.1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffe0ad,3.2);sun.position.set(-55,95,-35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
@@ -41,4 +42,10 @@ let last=performance.now();function animate(now){requestAnimationFrame(animate);
 requestAnimationFrame(animate);
 document.querySelectorAll('[data-hold]').forEach(el=>{let k=el.dataset.hold;el.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>held[k]=false))});addEventListener('keydown',e=>{let k={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accel',w:'accel',ArrowDown:'brake',s:'brake'}[e.key];if(k)held[k]=true});addEventListener('keyup',e=>{let k={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accel',w:'accel',ArrowDown:'brake',s:'brake'}[e.key];if(k)held[k]=false});
 document.querySelector('#bus').onclick=()=>{busI=(busI+1)%names.length;setBusLabel()};document.querySelector('#routeBtn').onclick=()=>{routeI=(routeI+1)%routes.length;distance=0;busRoot.position.set(0,0,0)};document.querySelector('#cam').onclick=()=>camMode=1-camMode;document.querySelector('#mode').onclick=e=>{manual=!manual;e.target.textContent=manual?'MANUAL':'AUTO';gear=1};document.querySelector('#gear').onclick=()=>{manual=true;document.querySelector('#mode').textContent='MANUAL';gear=gear%6+1};
+ 
+} catch(error) {
+ console.error('BUJURA 3D startup failed:',error);
+ errorBox.style.display='block';
+ errorBox.innerHTML='<h2>BUJURA 3D haijaanza</h2><p>Imeshindikana kupakua Three.js. Hakikisha internet ipo, kisha fungua tena kwa Chrome.</p><small>'+String(error).replace(/[<>&]/g,'')+'</small>';
+}
 </script></body></html>
