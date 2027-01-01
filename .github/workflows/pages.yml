@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'index.html'
+      - 'textures/**'
       - '.nojekyll'
       - '.github/workflows/pages.yml'
 permissions:
@@ -28,8 +29,13 @@ jobs:
           set -eux
           mkdir -p build/site
           cp index.html build/site/index.html
+          if [ -d textures ]; then cp -R textures build/site/textures; fi
           touch build/site/.nojekyll
           test -s build/site/index.html
+          test -s build/site/textures/abood_side.svg
+          test -s build/site/textures/abood_front.svg
+          test -s build/site/textures/abood_back.svg
+          test -s build/site/textures/dashboard.svg
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
