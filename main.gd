@@ -29,23 +29,56 @@ func _build_world() -> void:
     var e := Environment.new()
     e.background_mode = Environment.BG_SKY
     e.sky = Sky.new()
-    e.sky.sky_material = ProceduralSkyMaterial.new()
+    var sky_mat := ProceduralSkyMaterial.new()
+    sky_mat.sky_top_color = Color(0.12, 0.34, 0.58)
+    sky_mat.sky_horizon_color = Color(0.72, 0.82, 0.88)
+    sky_mat.ground_bottom_color = Color(0.12, 0.18, 0.12)
+    sky_mat.ground_horizon_color = Color(0.48, 0.55, 0.42)
+    sky_mat.sun_angle_max = 18.0
+    e.sky.sky_material = sky_mat
+    e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    e.tonemap_exposure = 1.15
+    e.fog_enabled = true
+    e.fog_light_color = Color(0.68, 0.76, 0.79)
+    e.fog_density = 0.0018
     e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     e.ambient_light_color = Color(0.72, 0.76, 0.82)
     e.ambient_light_energy = 0.8
     env.environment = e
     add_child(env)
+    var sun := DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-48, -32, 0)
+    sun.light_color = Color(1.0, 0.91, 0.76)
+    sun.light_energy = 1.25
+    sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 180.0
+    add_child(sun)
     _box("Ground", Vector3(0,-0.7,0), Vector3(500,0.5,500), Color(0.19,0.42,0.18))
     _box("Road", Vector3(0,-0.39,0), Vector3(13,0.12,500), Color(0.12,0.13,0.15))
     for z in range(-240,250,12):
-        _box("Road marking", Vector3(0,-0.31,z), Vector3(0.22,0.025,5.5), Color(0.95,0.88,0.55))
+        _box("Road marking", Vector3(0,-0.31,z), Vector3(0.22,0.025,5.5), Color(0.96,0.91,0.72))
+    for side in [-1, 1]:
+        _box("Road edge line", Vector3(side * 6.15, -0.30, 0), Vector3(0.13, 0.025, 500), Color(0.92, 0.88, 0.72))
+        _box("Outer shoulder", Vector3(side * 8.2, -0.52, 0), Vector3(2.2, 0.12, 500), Color(0.48, 0.39, 0.25))
     for side in [-1,1]:
         _box("Shoulder", Vector3(side*7,-0.29,0), Vector3(0.25,0.04,500), Color(0.75,0.68,0.52))
         for z in range(-220,240,26):
             _tree(side*randf_range(15,24),z)
-            _box("Building", Vector3(side*randf_range(25,42),2.5,z+8), Vector3(randf_range(7,13),5,randf_range(8,14)), Color(0.48,0.39,0.29))
+            var bx := side * randf_range(25, 42)
+            var bw := randf_range(8, 13)
+            var bd := randf_range(9, 15)
+            var bh := randf_range(4.5, 8.0)
+            var wall_color := [Color(0.72,0.54,0.36), Color(0.78,0.72,0.57), Color(0.55,0.49,0.39)][randi_range(0,2)]
+            _box("Tanzania roadside building", Vector3(bx,bh/2,z+8), Vector3(bw,bh,bd), wall_color)
+            _box("Building roof", Vector3(bx,bh+0.12,z+8), Vector3(bw+0.5,0.25,bd+0.5), Color(0.28,0.18,0.13))
+            for wy in [1.5, 3.2]:
+                if wy < bh - 0.5:
+                    _box("Blue glass window", Vector3(bx-side*(bw/2+0.02),wy,z+8), Vector3(0.05,1.0,1.25), Color(0.12,0.34,0.48))
     _box("Bus stand", Vector3(22,0.1,-35), Vector3(25,0.25,18), Color(0.35,0.36,0.34))
     _box("Stand roof", Vector3(22,5,-35), Vector3(25,0.5,18), Color(0.12,0.25,0.42))
+    for x in [11.0, 22.0, 33.0]:
+        _box("Bus stand pillar", Vector3(x,2.5,-35), Vector3(0.35,5,0.35), Color(0.78,0.78,0.72))
+    _box("Bus stand sign", Vector3(22,6.2,-44.2), Vector3(10,1.5,0.3), Color(0.04,0.20,0.31))
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
     var m := BoxMesh.new()
@@ -65,6 +98,12 @@ func _tree(x: float, z: float) -> void:
     _box("Tree trunk",Vector3(x,1.2,z),Vector3(0.8,2.4,0.8),Color(0.28,0.16,0.08))
     var crown := _box("Tree crown",Vector3(x,3.4,z),Vector3(3.2,3.2,3.2),Color(0.12,0.34,0.12))
     crown.mesh = SphereMesh.new()
+    var crown_mat := StandardMaterial3D.new()
+    crown_mat.albedo_color = Color(0.10, randf_range(0.25,0.40), 0.12)
+    crown_mat.roughness = 1.0
+    crown.material_override = crown_mat
+    var crown2 := _box("Tree foliage", Vector3(x+0.9,3.0,z+0.4), Vector3(2.2,2.5,2.2), Color(0.13,0.36,0.14))
+    crown2.mesh = SphereMesh.new()
 
 func _build_bus() -> void:
     bus = CharacterBody3D.new()
@@ -80,6 +119,25 @@ func _build_bus() -> void:
     paint.metallic = 0.25
     body.material_override = paint
     bus.add_child(body)
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color(0.035, 0.16, 0.23, 0.88)
+    glass.metallic = 0.35
+    glass.roughness = 0.18
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    _bus_part("Front windscreen", Vector3(0,3.0,-5.28), Vector3(2.45,1.35,0.08), glass)
+    _bus_part("Rear window", Vector3(0,3.0,5.28), Vector3(2.35,1.25,0.08), glass)
+    for side in [-1, 1]:
+        for z in [-3.7,-1.8,0.1,2.0,3.9]:
+            _bus_part("Passenger window", Vector3(side*1.53,2.95,z), Vector3(0.06,1.25,1.45), glass)
+        _bus_part("Lower side skirt", Vector3(side*1.52,0.75,0), Vector3(0.12,0.45,8.8), paint)
+    var lamp := StandardMaterial3D.new()
+    lamp.albedo_color = Color(1.0,0.88,0.55)
+    lamp.emission_enabled = true
+    lamp.emission = Color(1.0,0.75,0.35)
+    lamp.emission_energy_multiplier = 1.4
+    for x in [-1.05,1.05]:
+        _bus_part("Headlight", Vector3(x,1.05,-5.34), Vector3(0.48,0.32,0.12), lamp)
+    _bus_part("Front bumper", Vector3(0,0.55,-5.35), Vector3(2.8,0.28,0.25), StandardMaterial3D.new())
     for x in [-1.55,1.55]:
         for z in [-3.5,3.5]:
             var w := MeshInstance3D.new()
@@ -100,6 +158,16 @@ func _build_bus() -> void:
     collision.shape = shape
     collision.position.y = 2.1
     bus.add_child(collision)
+
+func _bus_part(label: String, pos: Vector3, size: Vector3, material: StandardMaterial3D) -> void:
+    var part := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    part.name = label
+    part.mesh = mesh
+    part.position = pos
+    part.material_override = material
+    bus.add_child(part)
 
 func _build_camera() -> void:
     camera = Camera3D.new()
