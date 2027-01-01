@@ -4,10 +4,8 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'main.gd'
-      - 'main.tscn'
-      - 'project.godot'
-      - 'export_presets.cfg'
+      - 'index.html'
+      - '.nojekyll'
       - '.github/workflows/pages.yml'
 permissions:
   contents: read
@@ -25,32 +23,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Godot 4.3 and Web export templates
+      - name: Prepare web game
         run: |
           set -eux
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -L --fail --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          sudo install -m 0755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
-          curl -L --fail --retry 3 -o /tmp/templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-          mkdir -p /tmp/godot-templates
-          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
-          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
-          godot --headless --version
-      - name: Import project and export Web build
-        run: |
-          mkdir -p build/web
-          godot --headless --path . --editor --quit
-          godot --headless --path . --export-release "Web" build/web/index.html
-          test -s build/web/index.html
+          mkdir -p build/site
+          cp index.html build/site/index.html
+          touch build/site/.nojekyll
+          test -s build/site/index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload Godot Web build
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: build/site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
