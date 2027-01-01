@@ -1,10 +1,13 @@
-name: Publish BUJURA Web Preview
+name: Publish BUJURA 3D Web Game
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
     paths:
-      - 'index.html'
+      - 'main.gd'
+      - 'main.tscn'
+      - 'project.godot'
+      - 'export_presets.cfg'
       - '.github/workflows/pages.yml'
 permissions:
   contents: read
@@ -14,7 +17,7 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -22,14 +25,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Export Godot 3D project to Web
+        uses: firebelley/godot-export@v6.0.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: .
+          presets_to_export: Web
+          use_preset_export_path: true
+          export_debug: true
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload site
+      - name: Upload Godot Web build
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: build/web
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
