@@ -14,9 +14,10 @@ jobs:
         with:
           godot-version: 4.3.0
           export-templates: true
-          relative项目-path: .
-          export-preset: Android
-          archive果: false
+          relative-project-path: .
+          export-debug: true
+          export-release: false
+          archive: false
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
