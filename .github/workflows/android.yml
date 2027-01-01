@@ -1,0 +1,25 @@
+name: Build BUJURA Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  export-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Export Android APK with Godot
+        uses: firebelley/godot-export@v6.0.0
+        with:
+          godot-version: 4.3.0
+          export-templates: true
+          relative项目-path: .
+          export-preset: Android
+          archive果: false
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BUJURA-2027-Android-APK
+          path: build/BUJURA-2027-BUS-DRIVING.apk
+          if-no-files-found: error
