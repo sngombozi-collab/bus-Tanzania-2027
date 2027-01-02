@@ -1,4 +1,5 @@
 name: Publish BUJURA 3D Web Game
+# Redeploy after simulator dashboard integration
 on:
   workflow_dispatch:
   push:
